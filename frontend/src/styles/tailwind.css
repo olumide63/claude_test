@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply transition-colors duration-300;
+}
+
+body {
+  @apply bg-dark-bg text-white;
+}
+
+a {
+  @apply text-accent-cyan hover:text-accent-blue;
+}
+
+button {
+  @apply px-4 py-2 rounded-lg font-medium transition-all duration-300;
+}
+
+.btn-primary {
+  @apply bg-accent-blue hover:bg-accent-cyan text-dark-bg;
+}
+
+.btn-secondary {
+  @apply bg-dark-card hover:bg-dark-border border border-dark-border;
+}
+
+.container {
+  @apply max-w-7xl mx-auto px-4;
+}
+
+.section {
+  @apply py-20;
+}
+
+.gradient-text {
+  @apply bg-gradient-to-r from-accent-cyan to-accent-blue bg-clip-text text-transparent;
+}

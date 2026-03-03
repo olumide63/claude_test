@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sre-portfolio-backend-service
+  labels:
+    app: sre-portfolio-backend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http
+  selector:
+    app: sre-portfolio-backend
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sre-portfolio-frontend-service
+  labels:
+    app: sre-portfolio-frontend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  selector:
+    app: sre-portfolio-frontend
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sre-portfolio-postgres
+  labels:
+    app: sre-portfolio-postgres
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgres
+  selector:
+    app: sre-portfolio-postgres

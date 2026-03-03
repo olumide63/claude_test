@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-portfolio-backend
+  labels:
+    app: sre-portfolio-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sre-portfolio-backend
+  template:
+    metadata:
+      labels:
+        app: sre-portfolio-backend
+    spec:
+      containers:
+      - name: backend
+        image: sre-portfolio-backend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: sre-portfolio-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: sre-portfolio-secrets
+              key: jwt-secret
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sre-portfolio-secrets
+              key: github-token
+        - name: ADMIN_EMAIL
+          valueFrom:
+            configMapKeyRef:
+              name: sre-portfolio-config
+              key: admin-email
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-portfolio-frontend
+  labels:
+    app: sre-portfolio-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sre-portfolio-frontend
+  template:
+    metadata:
+      labels:
+        app: sre-portfolio-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: sre-portfolio-frontend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+          name: http
+        env:
+        - name: REACT_APP_API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: sre-portfolio-config
+              key: api-url
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 5

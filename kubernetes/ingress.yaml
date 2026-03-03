@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sre-portfolio-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - example.com
+    - api.example.com
+    secretName: sre-portfolio-tls
+  rules:
+  - host: example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sre-portfolio-frontend-service
+            port:
+              number: 3000
+  - host: api.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sre-portfolio-backend-service
+            port:
+              number: 8000
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sre-portfolio-config
+data:
+  admin-email: "admin@example.com"
+  api-url: "https://api.example.com"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sre-portfolio-secrets
+type: Opaque
+stringData:
+  database-url: "postgresql://user:password@postgres:5432/sre_portfolio"
+  jwt-secret: "your-secret-key-change-in-production"
+  github-token: "ghp_your_github_token_here"
